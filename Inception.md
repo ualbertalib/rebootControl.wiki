@@ -30,25 +30,27 @@ As a SysAdmin, I required automated reboots with flexible scheduling, because we
 * We don't want all the servers rebooting at once, but within a random window
 * There may be situations (Christmas) in which we want to disable all reboots
 * As sysAdmin, I need to be able to broadly visualize which servers will be rebooted "tonight" and maybe over different time periods
-* in steady-state, we want servers to reboot only after a new kernel is installed
+* As a sysAdmin, I know that an individual server should not reboot if it's already running the new kernel
+* As a sysAdmin, I know that an individual server should not reboot if the new kernel has not been installed
 * I need to be able to disable the steady-state of all reboots, when Christmas or summer vacations appear on our calendar
 * I expect that each server will only reboot once, in response to a new kernel
-* I want the Dev and Staging systems to be rebooted *FIRST*; Prod systems should wait to be rebooted 
-* I want the Database Replicas to be rebooted before the Primaries
-* I want the HAproxy Secondaries to be rebooted after the Primaries
-* I know some applications are Critical, have multiple webservers behind the load-balancer, and should not have both webservers rebooting at the same time. 
-* it's not a great idea to have all the Prod systems reboot at the same time, or even on the same night. Yet, we want most systems to have the new kernel running ASAP. 
-* I need to avoid creating a trainwreck or multi-car-pileup. If servers are commanded to reboot, and they go down, but do not come back up, it's important to halt all further reboot operations until a sysAdmin resolves the situation
-* I know that v5 hosts westvault, and if we reboot the hypervisor, it will automatically reboot the guest OS
-* I don't want to have to provide a lot of "state" to the system.  It should be able to sort Dev-and-Staging systems from Prod automatically, based on their network. But I'll need to represent
-* As a sysAdmin, if the server receives a query about a client that it's never seen before, it should look at the "master" status and return that as the answer.
+* Order:
+    * I want the Dev and Staging systems to be rebooted *FIRST*; Prod systems should wait to be rebooted 
+    * I want the Database Replicas to be rebooted before the Primaries
+    * I want the HAproxy Secondaries to be rebooted after the Primaries
+    * I know some applications are Critical, have multiple webservers behind the load-balancer, and should not have both webservers rebooting at the same time. 
+* Limiting the Blast Radius: 
+    * Obviously, we want all the systems to be running the new kernel ASAP... 
+    * But I need to avoid creating a trainwreck or multi-car-pileup. If servers are commanded to reboot, and they go down, but do not come back up, it's important to halt all further reboot operations until a sysAdmin resolves the situation
+* I know that v5 hosts westvault, and if we reboot the hypervisor, it will automatically reboot the guest OS. We need to allow for this.  Metadata for westvault should indicate it "never" gets rebooted, only the hypervisor.
+* I don't want to have to provide a lot of "state" to the system.  It should be able to sort Dev-and-Staging systems from Prod automatically, based on their network. But I'll need to represent servers that belong to the same application...
+* As a sysAdmin, if the server receives a query about a client that it's never seen before, maybe it should reply "No", and log the event, so I can add it to the metadata
 * As a sysAdmin, if a new kernel arrives, I want automation to kick in & start arranging the reboot schedule.  I don't want to have to take any actions, unless there is an exceptional situation arising, like throwing the master automation switch to *NO!*, before Christmas holidays begin.
+* SysAdmins know that even if the Client doesn't have a new kernel installed, after 45 days, it should be rebooted anyway.
 
 # Limiting the Scope
 * Sometimes I need a COLD shutdown of a server in VMWare, to make some virtual-hardware change visible to the guest OS.  I recognize that this system is not capable of interacting with VMWare, so I cannot use it to accomplish that goal.
 * As sysAdmin, occasionally, I need to schedule an exceptional reboot on one or more servers.  I won't use this system to accomplish that; I have the skills to automate in a fashion that won't repeat.  Or, maybe this is supported on the Client - touch a file, the system reboots, and removes the file?
-* As a sysAdmin, I know that an individual server should not reboot if it's already running the new kernel
-* As a sysAdmin, I know that an individual server should not reboot if the new kernel has not been installed
 
 # Security As the #1 Job
 * If we deploy a service that is insecure, we've lost. 
@@ -81,8 +83,6 @@ As a SysAdmin, I required automated reboots with flexible scheduling, because we
     * No metadata? No reboot! (Log this; an Administrator will add metadata to forgotten servers)
 
 
-# Looking Back 
-
 # Nagios Integration?
 * Nagios can reach all the clients, eg via ping
 * All the clients can reach repo
@@ -99,7 +99,6 @@ As a SysAdmin, I required automated reboots with flexible scheduling, because we
         * The Server is informed haproxy-dev2 is up by Nagios
         * The Server is informed haproxy-dev2 is running the latest kernel
 
-
 # Client Features
 * It's a root crontab, on each VM
 * Maybe it's set to wake at 0300, maybe only Tues/Wed/Thu
@@ -111,4 +110,7 @@ As a SysAdmin, I required automated reboots with flexible scheduling, because we
 * Maybe, the client has more intelligence, checks what kernel is running & whether a new kernel has been installed, and the uptime, supplies those as parameters to the Server?
 * Maybe, the client includes a one-time service that runs at boot time, reporting successful reboot to the Server
 
-
+# OTOH
+* `yum clean history` - Timing of the arrival of a patch in a repo, timing since the server last reloaded repo state
+    * "bad timing" on a Dev server could stop a whole sequence of reboots
+* Is this going to lead to non-deterministic behavior, and a lot of troubleshooting?
