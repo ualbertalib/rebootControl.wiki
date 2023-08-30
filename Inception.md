@@ -3,7 +3,7 @@ As a SysAdmin, I required automated reboots with flexible scheduling, because we
 
 # Review of the current system
 * At the beginning of the week, a script queries vCenter for a list of all the Linux servers. It walks down the list, sorted alphabetically.  The 1st server is added to the Tuesday list, the 2nd server is added to the Wednesday list, and the 3rd server is added to the Thursday list.
-* On Tuesday/Wed/Thur at the appointed time, a different script wakes up, queries the appropriate list, shuts down all the servers in the list, and then restarts the servers. Limited allowances are custom-programmed, for specific
+* On Tuesday/Wed/Thur at the appointed time, a different script wakes up, queries the appropriate list, shuts down all the servers in the list, and then restarts the servers. Limited allowances are made for "servers with special needs", via customized configuration. 
 * Pro: 
     * Reliable
     * Flexible enough for our needs
