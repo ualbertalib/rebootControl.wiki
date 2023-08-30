@@ -1,9 +1,19 @@
 # Broadly
-As a SysAdmin, automated, flexible & secure reboots are key, because we need to minimize downtime, while responding to events that require a reboot, including but not limited to the release of a new kernel.
+As a SysAdmin, I required automated reboots with flexible scheduling, because we need to minimize downtime, while responding to events that require a reboot, including, but not limited to, the release of a new kernel.  We have such a system, but it's about to be rendered useless by the impending transition from 
 
 # Review of the current system
 * At the beginning of the week, a script queries vCenter for a list of all the Linux servers. It walks down the list, sorted alphabetically.  The 1st server is added to the Tuesday list, the 2nd server is added to the Wednesday list, and the 3rd server is added to the Thursday list.
-* On Tuesday/Wed/Thur at the appointed time, a different script wakes up, queries the appropriate list, shuts down all the servers in the list, and then restarts the servers
+* On Tuesday/Wed/Thur at the appointed time, a different script wakes up, queries the appropriate list, shuts down all the servers in the list, and then restarts the servers. Limited allowances are custom-programmed, for specific
+* Pro: 
+    * Reliable
+    * Flexible enough for our needs
+* Con: 
+    * Reboots way more than actually required for new kernels
+    * No GUI; custom programming is required for all changes; thus inflexible
+    * Requires access to the vCenter API (which we're about to lose)
+    * Does not reboot *everything*. No support for other VM's hosted on other hypervisors outside the cluster
+    * Not represented in Ansible; not packaged
+
 
 # Base Requirements
 * Security is Job #1
