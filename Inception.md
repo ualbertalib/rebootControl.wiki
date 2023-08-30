@@ -63,24 +63,23 @@ As a SysAdmin, I required automated reboots with flexible scheduling, because we
 # Server Features
 * The server is primarily an API which takes the hostname as input (although it could just key off the IP address of the client), and returns Yes (should reboot) or No (reboot not required)... maybe with a reason, for the client's log
 * How does the server know whether a client should be rebooted? Inventory is King!
-    * The server needs metadata about each client... 
-        * Prod-vs-test could be imputed from [NetworkLookup](https://github.com/ualbertalib/network_lookup)
-        * Easy: Any Dev system could be rebooted at any time
-        * Harder: A Prod system shouldn't be rebooted before the matching Staging system
-    * ... but we still need to map Prod-to-Staging
+    * The Server needs a static dependency graph for all Clients, to define the order of reboots:
+        * For instance: telford => torquay => burton => bury => haproxy-dev1 => haproxy-dev2
+        * Database servers  very similar (Dev first, then Staging, then Prod, but also, Replica's first)
+        * Application servers - just pick one to go first
+        * For instance, this could be a simple JSON file, SQLite DB, etc
 * I want a single "master switch" that controls all servers at once, eg it's either On or Off, eg for the Christmas Vacation requirement. 
 * I know I can refer to Nagios to determine which servers require a reboot.  But, that only works after I receive a fairly random email from a mailing list I've signed up for, and I read it & find out that a new kernel has been released, and manually change Nagios configuration to the new kernel.  Or I'm logged into a system, and realize that the system has a newer kernel ready to install via "yum check-update".  Or, Nagios reports that the system has already rebooted, and isn't running the "correct" kernel (it's running a newer kernel). 
-* The Server needs a dependency graph for clients, in order to stagger the reboots:
-    * haproxy-dev1 (dev-primary) depends on haproxy-dev2 (secondary) running the latest kernel
-    * bury (staging-secondary) depends on haproxy-dev1 (dev-primary)
-    * burton (staging-primary) depends on bury (staging-secondary)
-    * torquay (prod-secondary) depends on burton
-    * telford depends on torquay
-    * Another way: telford => torquay => burton => bury => haproxy-dev1 => haproxy-dev2
-    * Databases very similar
-    * Application servers 
 * Looked at through the dependency graph, for HAProxy, there's a string of 6 servers to reboot.  Each one takes at least 30 seconds.  We could have them all rebooted in the same night, as long as there are not too many down all at the same time.
 * The only reason the current system staggers the reboots across 3 nights is it has no knowledge of the dependency graph, and it takes all the servers in the group down at the same time. 
+* Decision tree:
+    * No, if a SysAdmin threw the “vacation” switch
+    * No, if your dependencies are not satisfied
+    * No, if too many servers are down at once
+    * Yes, if your uptime is too high, and no new kernel is installed
+    * Yes, if you have no dependencies, or dependencies are satisfied
+    * No metadata? No reboot! (Log this; an Administrator will add metadata to forgotten servers)
+
 
 # Looking Back 
 
@@ -103,10 +102,13 @@ As a SysAdmin, I required automated reboots with flexible scheduling, because we
 
 # Client Features
 * It's a root crontab, on each VM
-* Maybe it's set to wake at 6, 8, noon, 16, 17, 18... Maybe only Tues/Wed/Thu
-* It includes querying the server whether it should reboot, supplying short hostname as input parameter
-* It includes a random-wait feature, perhaps as much as 15 minutes, so all the systems do not reboot at the same time
+* Maybe it's set to wake at 0300, maybe only Tues/Wed/Thu
+* It includes querying the server whether it should reboot, supplying parameters: hostname, uptime, current kernel, latest kernel
+    * If it gets a "No" response, write the reason to a log & exit
+    * If it gets a "Wait" response, go to sleep & try again for up to ... 30 minutes? Write the reason to a log
+    * If it gets a "Yes" response, write the reason to a log, and reboot
 * Maybe, for exceptional situations where only one server needs to be rebooted, it supports a "file override" - if a specific "trigger file" exists, it deletes the file and performs a reboot.
-* Maybe, the client has more intelligence, checks what kernel is running & whether a new kernel has been installed, and uses that as part of the decision tree, supplies that as a parameter?
+* Maybe, the client has more intelligence, checks what kernel is running & whether a new kernel has been installed, and the uptime, supplies those as parameters to the Server?
+* Maybe, the client includes a one-time service that runs at boot time, reporting successful reboot to the Server
 
 
