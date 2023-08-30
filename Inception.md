@@ -24,11 +24,14 @@ As a SysAdmin, automated, flexible & secure reboots are key, because we need to 
 * As sysAdmin, I need to avoid creating a trainwreck or multi-car-pileup. If servers are commanded to reboot, and they go down, but do not come back up, it's important to halt all further reboot operations until a sysAdmin resolves the situation
 * As a sysAdmin, I know that v5 hosts westvault, and if we reboot the hypervisor, it will automatically reboot the guest OS
 * As a sysAdmin, I don't want to have to provide a lot of "state" to the system.  It should be able to sort Dev-and-Staging systems from Prod automatically, based on their network. But I'll need to represent
-* As a sysAdmin, if the server receives a query about a client that it's never seen before, it should look at the "master" status and return that as the answer.  
+* As a sysAdmin, if the server receives a query about a client that it's never seen before, it should look at the "master" status and return that as the answer.
+* As a sysAdmin, if a new kernel arrives, I want automation to kick in & start arranging the reboot schedule.  I don't want to have to take any actions, unless there is an exceptional situation arising,  like throwing the master automation switch to *NO!*, before Christmas holidays begin.
 
 # Limiting the Scope
 * As sysAdmin, sometimes I need a COLD shutdown of a server in VMWare, to make some virtual-hardware change visible to the guest OS.  I recognize that this system is not capable of interacting with VMWare, so I cannot use it to accomplish that goal.
 * As sysAdmin, occasionally, I need to schedule an exceptional reboot on one or more servers.  I won't use this system to accomplish that; I have the skills to automate in a fashion that won't repeat.  Or, maybe this is supported on the Client - touch a file, the system reboots, and removes the file?
+* As a sysAdmin, I know that an individual server should not reboot if it's already running the new kernel
+* As a sysAdmin, I know that an individual server should not reboot if the new kernel has not been installed
 
 # Security As the #1 Job
 * If we deploy a service that is insecure, we've lost. 
@@ -36,11 +39,14 @@ As a SysAdmin, automated, flexible & secure reboots are key, because we need to 
 # Proposed Solution, viewed from 3000m
 * A "client" side wakes up frequently during the day, queries a server whether it should be rebooted, and performs the reboot
 * The "server" is a web-service running on "repo", where firewall rules automatically allow connection
+* Nagios integration: 
+    * Nagios is manually configured with the knowledge of what kernel version "should" be running. 
+    * But we could do better - we could write a new plugin that does a better job of recognizing when a new kernel package appears in a repository, and both reconfigures Nagios with the new knowledge, and alerts "the Server" that the reboot cycle should be triggered
     
 
 # Server Features
-* As a sysAdmin, I want a single "master switch" that controls all servers at once. It's either On or Off
-* As a sysAdmin, I know I can refer to Nagios to determine which servers require a reboot.  But, 
+* As a sysAdmin, I want a single "master switch" that controls all servers at once, eg it's either On or Off, eg for the Christmas Vacation requirement. 
+* As a sysAdmin, I know I can refer to Nagios to determine which servers require a reboot.  But, that only works after I receive a fairly random email from a mailing list I've signed up for, and I read it & find out that a new kernel has been released.  Or I'm logged into a system, and realize that the system has a newer kernel ready to install via "yum check-update".  Or, Nagios reports that the system has already rebooted, and isn't running the "correct" kernel (it's running a newer kerne.). 
 
 # Client Features
 * It's a crontab, set to wake at 6, 8, noon, 16, 17, 18, 
