@@ -1,5 +1,9 @@
 # Broad Overview
-As a SysAdmin, I required automated reboots with flexible scheduling, because we need to minimize downtime, while responding to events that require a reboot, including, but not limited to, the release of a new kernel.  We have such a system, but it's about to be rendered useless by the impending transition from our own vCenter cluster, to IST's managed cluster.
+
+[Aug 31, 2023] This is highly speculative; we're exploring other ways to crack this nut, including ansible-config/projects/weekly-reboot/
+<p>
+As a SysAdmin, I require automated reboots with flexible scheduling, because we need to minimize downtime, while responding to events that require a reboot, including, but not limited to, the release of a new kernel.  We have such a system, but it's about to be rendered useless by the impending transition from our own vCenter cluster, to IST's managed cluster.
+
 
 # Review of the current system
 * At the beginning of the week, a script queries vCenter for a list of all the Linux servers. It walks down the list, sorted alphabetically.  The 1st server is added to the Tuesday list, the 2nd server is added to the Wednesday list, and the 3rd server is added to the Thursday list.
