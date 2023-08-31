@@ -15,7 +15,6 @@ As a SysAdmin, I required automated reboots with flexible scheduling, because we
     * Does not reboot *everything*. No support for other VM's hosted on other hypervisors outside the cluster
     * Not represented in Ansible
     * Not packaged as an RPM / container for deployment
-    * It shuts down large groups of servers all at the same time; waits for them to all shut down, then restarts them, sometimes resulting in extended outages
     * No control over order:
         * Dev before Staging / Staging before Prod
         * HAProxy standbys, before primaries
