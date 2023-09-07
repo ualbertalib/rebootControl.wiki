@@ -112,6 +112,14 @@ As a SysAdmin, I require automated reboots with flexible scheduling, because we 
 * Maybe, for exceptional situations where only one server needs to be rebooted, it supports a "file override" - if a specific "trigger file" exists, it deletes the file and performs a reboot.
 * Maybe, the client has more intelligence, checks what kernel is running & whether a new kernel has been installed, and the uptime, supplies those as parameters to the Server?
 * Maybe, the client includes a one-time service that runs at boot time, reporting successful reboot to the Server
+* Beau suggests: 
+```
+[root@otrs-app-prd-1 ~]# dnf needs-restarting -r
+Core libraries or services have been updated since boot-up:  
+* kernel
+
+Reboot is required to fully utilize these updates.
+```
 
 # OTOH
 * `yum clean history` - Timing of the arrival of a patch in a repo, timing since the server last reloaded repo state
