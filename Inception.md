@@ -19,7 +19,8 @@ As a SysAdmin, I require automated reboots with flexible scheduling, because we 
     * Does not reboot *everything*. No support for other VM's hosted on other hypervisors outside the cluster
     * Not represented in Ansible
     * Not packaged as an RPM / container for deployment
-    * No control over order:
+    * Slow: it takes minimum 3 days to reboot all the VM's, and that is frequently extended, if a kernel arrives on Wednesday at 2am, it might be 8 days before all the VM's have been rebooted, and this extended schedule causes conniptions in Nagios throughout the week
+    * No control over the order in which servers are rebooted:
         * Dev before Staging / Staging before Prod
         * HAProxy standbys, before primaries
         * DB replicas, before DB primaries
